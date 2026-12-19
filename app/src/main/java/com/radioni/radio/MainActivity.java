@@ -89,6 +89,7 @@ public class MainActivity extends Activity {
     private MediaRecorder recorder;
     private File currentRecording;
     private boolean recording = false;
+    private boolean speakerForced = false;
 
     private double frequency = 98.0;
     private SeekBar frequencyBar;
@@ -418,7 +419,7 @@ public class MainActivity extends Activity {
 
     private void renderStations() {
         stationList.removeAllViews();
-        int count = Math.min(stations.size(), 60);
+        int count = Math.min(stations.size(), 3);
         for (int i = 0; i < count; i++) {
             Station station = stations.get(i);
             LinearLayout card = row();
@@ -516,9 +517,17 @@ public class MainActivity extends Activity {
     private void routeToSpeaker() {
         try {
             AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            audio.setMode(AudioManager.MODE_IN_COMMUNICATION);
-            audio.setSpeakerphoneOn(true);
-            Toast.makeText(this, "تم طلب تحويل الصوت إلى مكبر الهاتف", Toast.LENGTH_LONG).show();
+            if (!speakerForced) {
+                audio.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                audio.setSpeakerphoneOn(true);
+                speakerForced = true;
+                Toast.makeText(this, "تم طلب تحويل الصوت إلى مكبر الهاتف", Toast.LENGTH_LONG).show();
+            } else {
+                audio.setSpeakerphoneOn(false);
+                audio.setMode(AudioManager.MODE_NORMAL);
+                speakerForced = false;
+                Toast.makeText(this, "تمت إعادة توجيه الصوت إلى المسار الافتراضي", Toast.LENGTH_LONG).show();
+            }
         } catch (Exception e) {
             Toast.makeText(this, "تعذر تحويل الصوت تلقائياً. افصل سماعة الأذن أو اختر مكبر الهاتف من لوحة الصوت.", Toast.LENGTH_LONG).show();
         }
