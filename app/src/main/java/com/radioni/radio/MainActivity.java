@@ -233,10 +233,13 @@ public class MainActivity extends Activity {
         LinearLayout playControls = row();
         playButton = button("▶ تشغيل", true);
         Button stop = button("■ إيقاف", false);
+        Button favoriteCurrent = button("☆ حفظ", false);
         playButton.setOnClickListener(v -> togglePlayback());
         stop.setOnClickListener(v -> stopPlayback());
+        favoriteCurrent.setOnClickListener(v -> saveFavorite());
         playControls.addView(playButton, new LinearLayout.LayoutParams(0, dp(48), 1));
         playControls.addView(stop, new LinearLayout.LayoutParams(0, dp(48), 1));
+        playControls.addView(favoriteCurrent, new LinearLayout.LayoutParams(0, dp(48), 1));
         LinearLayout.LayoutParams controlsParams = matchWrap();
         controlsParams.topMargin = dp(12);
         nowCard.addView(playControls, controlsParams);
@@ -250,6 +253,12 @@ public class MainActivity extends Activity {
         addCategory(categories, "إذاعات عربية", () -> loadDirectory("Arabic", null));
         addCategory(categories, "إذاعات العالم", () -> loadDirectory("World", null));
         addWithGap(page, categories, 7);
+
+        LinearLayout topics = row();
+        addCategory(topics, "القرآن", () -> loadDirectory("Tag", "quran"));
+        addCategory(topics, "الأخبار", () -> loadDirectory("Tag", "news"));
+        addCategory(topics, "الموسيقى", () -> loadDirectory("Tag", "music"));
+        addWithGap(page, topics, 6);
 
         page.addView(sectionTitle("ابحث عن إذاعة"));
         LinearLayout searchRow = row();
@@ -280,9 +289,14 @@ public class MainActivity extends Activity {
         LinearLayout listHeader = row();
         directoryStatusText = text("جارٍ تحميل الإذاعات...", 13, GOLD, true);
         listHeader.addView(directoryStatusText, new LinearLayout.LayoutParams(0, dp(44), 1));
+        Button favorites = button("☆ المفضلة", false);
+        favorites.setOnClickListener(v -> showFavorites());
         Button refresh = button("↻ تحديث", false);
         refresh.setOnClickListener(v -> loadDirectory("Iraq", null));
-        listHeader.addView(refresh, new LinearLayout.LayoutParams(dp(94), dp(40)));
+        listHeader.addView(favorites, new LinearLayout.LayoutParams(dp(92), dp(40)));
+        LinearLayout.LayoutParams refreshParams = new LinearLayout.LayoutParams(dp(88), dp(40));
+        refreshParams.rightMargin = dp(5);
+        listHeader.addView(refresh, refreshParams);
         LinearLayout.LayoutParams listHeaderParams = matchWrap();
         listHeaderParams.topMargin = dp(8);
         page.addView(listHeader, listHeaderParams);
@@ -400,6 +414,9 @@ public class MainActivity extends Activity {
                     path = "/json/stations/search?language=arabic&hidebroken=true&order=clickcount&reverse=true&limit=100";
                 } else if ("Search".equals(mode)) {
                     path = "/json/stations/search?name=" + URLEncoder.encode(term, "UTF-8")
+                            + "&hidebroken=true&order=clickcount&reverse=true&limit=80";
+                } else if ("Tag".equals(mode)) {
+                    path = "/json/stations/search?tag=" + URLEncoder.encode(term, "UTF-8")
                             + "&hidebroken=true&order=clickcount&reverse=true&limit=80";
                 } else {
                     path = "/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=100";
