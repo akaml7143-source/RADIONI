@@ -182,204 +182,125 @@ public class MainActivity extends Activity {
     }
 
     private View createScreen() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(NAVY);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(NAVY);
+        ImageView background = new ImageView(this);
+        background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        try (InputStream in = getAssets().open("radioni_home.jpg")) {
+            background.setImageBitmap(BitmapFactory.decodeStream(in));
+        } catch (Exception ignored) {}
+        root.addView(background, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        View shade = new View(this);
+        shade.setBackgroundColor(0xD9071421);
+        root.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(16), dp(10), dp(16), dp(28));
+        page.setPadding(dp(12), dp(5), dp(12), dp(5));
         page.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        scroll.addView(page);
+        root.addView(page, new android.widget.FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout top = row();
-        TextView brand = text("راديوني", 26, WHITE, true);
-        top.addView(brand, new LinearLayout.LayoutParams(0, dp(52), 1));
+        TextView brand = text("راديوني", 22, WHITE, true);
+        top.addView(brand, new LinearLayout.LayoutParams(0, dp(42), 1));
         Button settings = button("⚙ الإعدادات", true);
         settings.setOnClickListener(v -> showSettings());
-        top.addView(settings, new LinearLayout.LayoutParams(dp(126), dp(44)));
+        top.addView(settings, new LinearLayout.LayoutParams(dp(112), dp(38)));
         page.addView(top);
 
-        ImageView hero = new ImageView(this);
-        hero.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        hero.setBackground(round(PANEL_LIGHT, 22));
-        hero.setClipToOutline(true);
-        try (InputStream in = getAssets().open("radioni_home.jpg")) {
-            hero.setImageBitmap(BitmapFactory.decodeStream(in));
-        } catch (Exception ignored) {
-            hero.setBackground(round(PANEL_LIGHT, 22));
-        }
-        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(-1, dp(190));
-        heroParams.topMargin = dp(6);
-        page.addView(hero, heroParams);
-
-        page.addView(sectionTitle("إذاعات مباشرة من أنحاء العالم"));
-        TextView intro = text("اختر محطة واضغط عليها للاستماع. يلزم اتصال بالإنترنت لهذا النوع من الإذاعات.", 13, MUTED, false);
-        intro.setPadding(0, 0, 0, dp(10));
-        page.addView(intro);
-
-        LinearLayout nowCard = columnCard();
-        TextView nowCaption = text("المحطة الحالية", 12, MUTED, false);
-        nowCaption.setGravity(Gravity.CENTER);
-        nowCard.addView(nowCaption);
-        currentStationText = text("لم يتم اختيار محطة بعد", 18, GOLD, true);
+        LinearLayout now = columnCard();
+        now.setPadding(dp(9), dp(7), dp(9), dp(7));
+        currentStationText = text("لم يتم اختيار محطة", 16, GOLD, true);
         currentStationText.setGravity(Gravity.CENTER);
-        currentStationText.setPadding(0, dp(7), 0, dp(5));
-        nowCard.addView(currentStationText);
-        playerStatusText = text("اختر إذاعة من القائمة أدناه", 12, MUTED, false);
+        now.addView(currentStationText, matchWrap());
+        playerStatusText = text("اختر إذاعة من القائمة", 11, WHITE, false);
         playerStatusText.setGravity(Gravity.CENTER);
-        nowCard.addView(playerStatusText);
-
-        LinearLayout playControls = row();
+        now.addView(playerStatusText, matchWrap());
+        LinearLayout actions = row();
         playButton = button("▶ تشغيل", true);
         Button stop = button("■ إيقاف", false);
-        Button favoriteCurrent = button("☆ حفظ", false);
+        Button route = button("🔊 مكبر الهاتف", false);
         playButton.setOnClickListener(v -> togglePlayback());
         stop.setOnClickListener(v -> stopPlayback());
-        favoriteCurrent.setOnClickListener(v -> saveFavorite());
-        playControls.addView(playButton, new LinearLayout.LayoutParams(0, dp(48), 1));
-        playControls.addView(stop, new LinearLayout.LayoutParams(0, dp(48), 1));
-        playControls.addView(favoriteCurrent, new LinearLayout.LayoutParams(0, dp(48), 1));
-        LinearLayout.LayoutParams controlsParams = matchWrap();
-        controlsParams.topMargin = dp(12);
-        nowCard.addView(playControls, controlsParams);
-        LinearLayout.LayoutParams nowParams = matchWrap();
-        nowParams.topMargin = dp(4);
-        page.addView(nowCard, nowParams);
+        route.setOnClickListener(v -> routeToSpeaker());
+        actions.addView(playButton, new LinearLayout.LayoutParams(0, dp(39), 1));
+        actions.addView(stop, new LinearLayout.LayoutParams(0, dp(39), 1));
+        actions.addView(route, new LinearLayout.LayoutParams(0, dp(39), 1));
+        LinearLayout.LayoutParams ap = matchWrap(); ap.topMargin = dp(5);
+        now.addView(actions, ap);
+        LinearLayout.LayoutParams np = matchWrap(); np.topMargin = dp(3);
+        page.addView(now, np);
 
-        page.addView(sectionTitle("اختر نوع الإذاعات"));
         LinearLayout categories = row();
         addCategory(categories, "العراق", () -> loadDirectory("Iraq", null));
-        addCategory(categories, "إذاعات عربية", () -> loadDirectory("Arabic", null));
-        addCategory(categories, "إذاعات العالم", () -> loadDirectory("World", null));
-        addWithGap(page, categories, 7);
+        addCategory(categories, "عربية", () -> loadDirectory("Arabic", null));
+        addCategory(categories, "عالمية", () -> loadDirectory("World", null));
+        LinearLayout.LayoutParams catp = matchWrap(); catp.topMargin = dp(5);
+        page.addView(categories, catp);
 
         LinearLayout topics = row();
         addCategory(topics, "القرآن", () -> loadDirectory("Tag", "quran"));
-        addCategory(topics, "الأخبار", () -> loadDirectory("Tag", "news"));
-        addCategory(topics, "الموسيقى", () -> loadDirectory("Tag", "music"));
-        addWithGap(page, topics, 6);
+        addCategory(topics, "أخبار", () -> loadDirectory("Tag", "news"));
+        addCategory(topics, "موسيقى", () -> loadDirectory("Tag", "music"));
+        LinearLayout.LayoutParams tp = matchWrap(); tp.topMargin = dp(4);
+        page.addView(topics, tp);
 
-        page.addView(sectionTitle("ابحث عن إذاعة"));
         LinearLayout searchRow = row();
         stationSearch = new EditText(this);
         stationSearch.setSingleLine(true);
-        stationSearch.setTextSize(14);
+        stationSearch.setTextSize(13);
         stationSearch.setTextColor(WHITE);
         stationSearch.setHintTextColor(MUTED);
-        stationSearch.setHint("اسم الإذاعة أو نوعها");
-        stationSearch.setInputType(InputType.TYPE_CLASS_TEXT);
-        stationSearch.setPadding(dp(12), 0, dp(12), 0);
-        stationSearch.setBackground(round(PANEL_LIGHT, 14));
-        searchRow.addView(stationSearch, new LinearLayout.LayoutParams(0, dp(48), 1));
+        stationSearch.setHint("ابحث عن إذاعة");
+        stationSearch.setPadding(dp(10), 0, dp(10), 0);
+        stationSearch.setBackground(round(PANEL_LIGHT, 12));
+        searchRow.addView(stationSearch, new LinearLayout.LayoutParams(0, dp(39), 1));
         Button search = button("بحث", true);
         search.setOnClickListener(v -> {
-            String query = stationSearch.getText().toString().trim();
-            if (query.isEmpty()) {
-                Toast.makeText(this, "اكتب اسم الإذاعة أولاً", Toast.LENGTH_SHORT).show();
-            } else {
-                loadDirectory("Search", query);
-            }
+            String q = stationSearch.getText().toString().trim();
+            if (!q.isEmpty()) loadDirectory("Search", q);
         });
-        LinearLayout.LayoutParams searchButtonParams = new LinearLayout.LayoutParams(dp(82), dp(48));
-        searchButtonParams.rightMargin = dp(7);
-        searchRow.addView(search, searchButtonParams);
-        page.addView(searchRow);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(66), dp(39));
+        sp.rightMargin = dp(5); searchRow.addView(search, sp);
+        LinearLayout.LayoutParams srp = matchWrap(); srp.topMargin = dp(5);
+        page.addView(searchRow, srp);
 
         LinearLayout listHeader = row();
-        directoryStatusText = text("جارٍ تحميل الإذاعات...", 13, GOLD, true);
-        listHeader.addView(directoryStatusText, new LinearLayout.LayoutParams(0, dp(44), 1));
+        directoryStatusText = text("جارٍ تحميل المحطات...", 11, GOLD, true);
+        listHeader.addView(directoryStatusText, new LinearLayout.LayoutParams(0, dp(30), 1));
         Button favorites = button("☆ المفضلة", false);
         favorites.setOnClickListener(v -> showFavorites());
-        Button refresh = button("↻ تحديث", false);
-        refresh.setOnClickListener(v -> loadDirectory("Iraq", null));
-        listHeader.addView(favorites, new LinearLayout.LayoutParams(dp(92), dp(40)));
-        LinearLayout.LayoutParams refreshParams = new LinearLayout.LayoutParams(dp(88), dp(40));
-        refreshParams.rightMargin = dp(5);
-        listHeader.addView(refresh, refreshParams);
-        LinearLayout.LayoutParams listHeaderParams = matchWrap();
-        listHeaderParams.topMargin = dp(8);
-        page.addView(listHeader, listHeaderParams);
+        listHeader.addView(favorites, new LinearLayout.LayoutParams(dp(90), dp(32)));
+        page.addView(listHeader);
 
         stationList = new LinearLayout(this);
         stationList.setOrientation(LinearLayout.VERTICAL);
-        page.addView(stationList, matchWrap());
+        LinearLayout.LayoutParams listp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        listp.topMargin = dp(2);
+        page.addView(stationList, listp);
 
-        page.addView(sectionTitle("استقبال FM / SW"));
-        LinearLayout hardwareCard = columnCard();
-        TextView hardwareInfo = text("هذا الخيار يعمل فقط عند توفر مستقبل راديو متوافق يمكن للتطبيق الوصول إليه. إذا كان هاتفك لا يتيح واجهة استقبال خارجية، فلن يعمل FM من داخل التطبيق. الموجات القصيرة SW تحتاج جهاز استقبال خارجي متوافق.", 12, MUTED, false);
-        hardwareInfo.setGravity(Gravity.CENTER);
-        hardwareCard.addView(hardwareInfo);
-        Button fmInfo = button("معلومات دعم FM و SW", false);
-        fmInfo.setOnClickListener(v -> receiverInfo("استقبال FM / SW", "راديوني يدعم حالياً إذاعات الإنترنت المباشرة. ربط مستقبل FM داخلي أو مستقبل SW خارجي يحتاج تحديد موديل العتاد وواجهة التحكم التي يوفرها."));
-        LinearLayout.LayoutParams fmInfoParams = matchWrap();
-        fmInfoParams.topMargin = dp(9);
-        hardwareCard.addView(fmInfo, fmInfoParams);
-        LinearLayout.LayoutParams hardwareParams = matchWrap();
-        hardwareParams.topMargin = dp(7);
-        page.addView(hardwareCard, hardwareParams);
+        LinearLayout bottom = row();
+        Button fm = button("FM / SW • استقبال هوائي", false);
+        fm.setOnClickListener(v -> checkRadioHardware());
+        Button rec = button("● تسجيل", true);
+        rec.setOnClickListener(v -> toggleRecording());
+        bottom.addView(fm, new LinearLayout.LayoutParams(0, dp(40), 1));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, dp(40), 1);
+        rp.rightMargin = dp(5);
+        bottom.addView(rec, rp);
+        LinearLayout.LayoutParams bp = matchWrap(); bp.topMargin = dp(5);
+        page.addView(bottom, bp);
 
-        page.addView(sectionTitle("التسجيل الصوتي"));
-        LinearLayout recordCard = columnCard();
-        TextView recordHint = text("يمكنك تسجيل الصوت الذي تسمعه عبر مكبر الهاتف باستخدام ميكروفون الجهاز. لا توصل الصوت إلى سماعة الأذن إذا أردت أن يلتقطه الميكروفون.", 12, MUTED, false);
-        recordHint.setGravity(Gravity.CENTER);
-        recordCard.addView(recordHint);
-        recordStatus = text("جاهز للتسجيل", 14, WHITE, true);
+        recordStatus = text("التسجيل عبر ميكروفون الهاتف", 10, MUTED, false);
         recordStatus.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams rs = matchWrap();
-        rs.topMargin = dp(9);
-        recordCard.addView(recordStatus, rs);
+        page.addView(recordStatus, new LinearLayout.LayoutParams(-1, dp(20)));
         recordingClock = new Chronometer(this);
         recordingClock.setTextColor(GOLD);
-        recordingClock.setTextSize(18);
+        recordingClock.setTextSize(12);
         recordingClock.setGravity(Gravity.CENTER);
-        recordCard.addView(recordingClock, matchWrap());
-        recordButton = button("● بدء التسجيل", true);
-        recordButton.setOnClickListener(v -> toggleRecording());
-        LinearLayout.LayoutParams rb = matchWrap();
-        rb.topMargin = dp(9);
-        recordCard.addView(recordButton, rb);
-        LinearLayout.LayoutParams recordParams = matchWrap();
-        recordParams.topMargin = dp(7);
-        page.addView(recordCard, recordParams);
-
-        page.addView(sectionTitle("التسجيلات المحفوظة"));
-        LinearLayout savedCard = columnCard();
-        savedRecordingsText = text("لا توجد تسجيلات محفوظة بعد", 13, MUTED, false);
-        savedCard.addView(savedRecordingsText);
-        Button playLast = button("▶ تشغيل آخر تسجيل", false);
-        playLast.setOnClickListener(v -> playLatestRecording());
-        LinearLayout.LayoutParams lastParams = matchWrap();
-        lastParams.topMargin = dp(8);
-        savedCard.addView(playLast, lastParams);
-        LinearLayout.LayoutParams savedParams = matchWrap();
-        savedParams.topMargin = dp(7);
-        page.addView(savedCard, savedParams);
-
-        page.addView(sectionTitle("مستوى الصوت"));
-        LinearLayout volumeCard = columnCard();
-        SeekBar volume = new SeekBar(this);
-        AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-        volume.setMax(Math.max(1, max));
-        volume.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));
-        volume.setProgressTintList(android.content.res.ColorStateList.valueOf(GOLD));
-        volume.setThumbTintList(android.content.res.ColorStateList.valueOf(GOLD));
-        volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                if (fromUser) audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
-            }
-            @Override public void onStartTrackingTouch(SeekBar bar) {}
-            @Override public void onStopTrackingTouch(SeekBar bar) {}
-        });
-        volumeCard.addView(volume);
-        page.addView(volumeCard, matchWrap());
-
-        TextView footer = text("راديوني • مشغل إذاعات الإنترنت • Android 6.0 فأحدث", 11, MUTED, false);
-        footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(18), 0, 0);
-        page.addView(footer);
-        return scroll;
+        page.addView(recordingClock, new LinearLayout.LayoutParams(-1, dp(18)));
+        refreshRecordings();
+        return root;
     }
 
     private void addCategory(LinearLayout row, String label, Runnable action) {
@@ -590,6 +511,34 @@ public class MainActivity extends Activity {
     private void receiverInfo(String title, String message) {
         new AlertDialog.Builder(this).setTitle(title).setMessage(message)
                 .setPositiveButton("حسناً", null).show();
+    }
+
+    private void routeToSpeaker() {
+        try {
+            AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            audio.setMode(AudioManager.MODE_IN_COMMUNICATION);
+            audio.setSpeakerphoneOn(true);
+            Toast.makeText(this, "تم طلب تحويل الصوت إلى مكبر الهاتف", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر تحويل الصوت تلقائياً. افصل سماعة الأذن أو اختر مكبر الهاتف من لوحة الصوت.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void checkRadioHardware() {
+        android.hardware.usb.UsbManager usb = (android.hardware.usb.UsbManager) getSystemService(Context.USB_SERVICE);
+        java.util.HashMap<String, android.hardware.usb.UsbDevice> devices = usb.getDeviceList();
+        StringBuilder found = new StringBuilder();
+        for (android.hardware.usb.UsbDevice d : devices.values()) {
+            found.append("• ").append(d.getManufacturerName()).append(" ")
+                 .append(d.getProductName()).append(" (USB)\\n");
+        }
+        String message;
+        if (devices.isEmpty()) {
+            message = "لم يتم العثور على مستقبل USB متصل.\\n\\nلا يوفر أندرويد واجهة موحدة لتشغيل شرائح FM الداخلية، لذلك لا يمكن تفعيل FM بمجرد التطبيق على كل الهواتف. استقبال SW يحتاج مستقبل SDR/راديو خارجي متوافق وتعريفاً خاصاً به.\\n\\nوصّل المستقبل المتوافق أولاً ثم افحص دعمه.";
+        } else {
+            message = "تم اكتشاف أجهزة USB التالية:\\n" + found + "\\nالاكتشاف وحده لا يعني أن الجهاز مستقبل FM أو SW مدعوم. يلزم تعريف وبروتوكول خاص بطراز المستقبل قبل استقبال الترددات.";
+        }
+        receiverInfo("فحص مستقبل FM / SW", message);
     }
 
     private void toggleRecording() {
